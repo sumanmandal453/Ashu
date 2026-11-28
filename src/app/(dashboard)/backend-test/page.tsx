@@ -9,15 +9,17 @@ export default function BackendTestPage() {
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState("");
+  const [resultTitle, setResultTitle] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const testConnection = async () => {
+  const testEndpoint = async (endpoint: string, label: string) => {
     setLoading(true);
     setResult("");
+    setResultTitle(label);
     setSuccess(false);
 
     try {
-      const data = await api<unknown>("/api/v1/users/me");
+      const data = await api<unknown>(endpoint);
 
       setResult(JSON.stringify(data, null, 2));
       setSuccess(true);
@@ -37,22 +39,43 @@ export default function BackendTestPage() {
       </h1>
 
       <p>
-        Test your existing Clerk login against the FastAPI backend.
+        Test Clerk authentication, FastAPI and Supabase integration.
       </p>
 
-      <button
-        onClick={testConnection}
-        disabled={loading}
-        className="rounded-lg bg-blue-600 px-5 py-3 text-white disabled:opacity-50"
-      >
-        {loading ? "Testing..." : "Test Backend Connection"}
-      </button>
+      <div className="flex flex-wrap gap-3">
+        <button
+          onClick={() =>
+            testEndpoint(
+              "/api/v1/users/me",
+              "Clerk + FastAPI Test"
+            )
+          }
+          disabled={loading}
+          className="rounded-lg bg-blue-600 px-5 py-3 text-white disabled:opacity-50"
+        >
+          {loading ? "Testing..." : "Test Backend Connection"}
+        </button>
+
+        <button
+          onClick={() =>
+            testEndpoint(
+              "/api/v1/integrations/digii/status",
+              "Digiicampus + Supabase Status Test"
+            )
+          }
+          disabled={loading}
+          className="rounded-lg bg-indigo-600 px-5 py-3 text-white disabled:opacity-50"
+        >
+          {loading ? "Testing..." : "Test Digiicampus Status"}
+        </button>
+      </div>
 
       {result && (
         <div className="rounded-lg border p-4">
           <h2 className="mb-3 font-semibold">
-            {success ? "Connection Successful" : "Connection Error"}
+            {resultTitle} — {success ? "Successful" : "Failed"}
           </h2>
+
           <pre className="overflow-auto whitespace-pre-wrap text-sm">
             {result}
           </pre>
